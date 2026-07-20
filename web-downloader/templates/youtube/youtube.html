@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>myytdownloader</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/logo.png') }}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.96); opacity: 0; filter: blur(4px); }
+            to { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes shine {
+            100% { transform: translateX(250%); }
+        }
+        .animate-scale-in {
+            animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .animate-draw-check {
+            stroke-dasharray: 20;
+            stroke-dashoffset: 20;
+            animation: drawCheck 0.4s ease-out 0.2s forwards;
+        }
+        select option {
+            background-color: #ffffff;
+            color: #18181b;
+        }
+        
+        @keyframes ambient-fade {
+            0%, 100% {
+                opacity: 1;
+                transform: translate(-50%, 40%) scale(1);
+            }
+            50% {
+                opacity: 0;
+                transform: translate(-50%, 45%) scale(0.96); /* Efek mengecil halus saat lampu mati total */
+            }
+        }
+    </style>
+
+    
+
+    <script type="application/ld+json">
+        {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [{
+            "@type": "Question",
+            "name": "Apakah MyYTDownloader menyimpan data pribadi atau riwayat unduhan saya?",
+            "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sama sekali tidak. MyYTDownloader tidak memerlukan pendaftaran akun, tidak meminta data pribadi, dan tidak pernah menyimpan riwayat tautan ataupun file yang Anda unduh demi menjaga privasi penuh pengguna."
+            }
+        }, {
+            "@type": "Question",
+            "name": "Apakah situs ini aman dari virus, malware, atau iklan pop-up berbahaya?",
+            "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya, 100% aman. Kami berkomitmen menyajikan web tool yang bersih, minimalis, dan ringan tanpa adanya iklan jebakan pop-up ataupun skrip berbahaya (malware) yang merusak perangkat Anda."
+            }
+        }, {
+            "@type": "Question",
+            "name": "Fitur apa saja yang tersedia?",
+            "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dalam satu input link, Anda bisa menikmati fitur unduhan video HD 1080p hingga 144p, konversi audio ke MP3, mengunduh YouTube Shorts, mengambil gambar thumbnail resolusi tinggi, serta memproses postingan komunitas YouTube."
+            }
+        }]
+        }
+    </script>
+</head>
+
+<body class="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col justify-between">
+
+    <header id="main-header" class="fixed top-0 left-0 right-0 bg-transparent z-50 transition-all duration-300">
+
+        <div class="max-w-6xl mx-auto px-4 py-1 md:py-1.5 flex items-center justify-between gap-2">
+
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="myytdownloader logo" class="h-12 rounded-xl">
+                <span class="text-2xl font-black tracking-wide text-white">Myytdownloader</span>
+            </div>
+
+            <div class="relative flex-shrink-0">
+                <select id="lang-switch" onchange="ubahBahasa()" class="hidden">
+                    <option value="id" selected>Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="es">Español</option>
+                    <option value="tr">Türkçe</option>
+                </select>
+
+                <button type="button" onclick="toggleLangMenu()" id="lang-btn" class="inline-flex items-center gap-1.5 bg-zinc-100/90 hover:bg-zinc-200/60 text-zinc-800 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer border border-zinc-200/30">
+                    <span id="active-lang-text">ID</span>
+                    <svg class="w-3 h-3 text-zinc-500 transition-transform duration-200" id="lang-chevron" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </button>
+
+                <div id="lang-dropdown" class="absolute right-0 mt-2 w-36 bg-white border border-zinc-200/60 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.08)] py-1.5 hidden flex flex-col z-50">
+                    <button type="button" onclick="pilihBahasaKustom('id', 'ID')" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50 text-left transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-red-500"></span> Indonesia
+                    </button>
+                    <button type="button" onclick="pilihBahasaKustom('en', 'EN')" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-50 text-left transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> English
+                    </button>
+                    <button type="button" onclick="pilihBahasaKustom('hi', 'HI')" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-50 text-left transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-orange-400"></span> हिन्दी
+                    </button>
+                    <button type="button" onclick="pilihBahasaKustom('es', 'ES')" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-50 text-left transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Español
+                    </button>
+                    <button type="button" onclick="pilihBahasaKustom('tr', 'TR')" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-50 text-left transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-red-400"></span> Türkçe
+                    </button>
+                </div>
+            </div>
+
+        </div>    
+        
+    </header>
+
+
+    <Section class="w-full relative overflow-hidden bg-black pt-24 pb-20">
+        
+       <div class="fixed bottom-0 left-1/2 -translate-x-1/2 translate-y-[40%] w-[160vw] md:w-[130vw] pointer-events-none z-0 mix-blend-screen animate-[ambient-fade_15s_ease-in-out_infinite]">
+    
+            <!-- Lapisan 1: Inti Cahaya Terang (Menjaga pusat tetap putih padat) -->
+            <!-- Lebar desktop dinaikkan ke 60vw dan blur disesuaikan ke 140px -->
+            <div class="absolute inset-x-0 bottom-0 mx-auto w-[100vw] h-[35vh] md:w-[60vw] md:h-[25vw] bg-white/40 rounded-full blur-[80px] md:blur-[140px]"></div>
+            
+            <!-- Lapisan 2: Pendaran Luas Super Masif (Semburat pudar yang sangat luas) -->
+            <!-- Di HP tetap 260vw (sudah masif), di Desktop dinaikkan ke 130vw dengan blur ekstrem 260px agar memudar sangat halus ke ujung layar -->
+            <div class="absolute inset-x-0 bottom-0 mx-auto w-[260vw] h-[65vh] md:w-[130vw] md:h-[50vw] bg-white/20 rounded-full blur-[150px] md:blur-[260px]"></div>
+
+        </div>
+
+        
+        <main id="content-trigger" class="w-full mx-auto px-4 relative z-10 text-center mt-10">
+
+            <h1 id="text-title" class="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-5 drop-shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                <span class="text-red-600">YouTube Downloader</span>
+            </h1>
+
+            <p class="text-white text-sm md:text-base max-w-2xl mx-auto my-10 font-medium" id="text-desc">
+                Unduh video Youtube, MP3, shorts, postingan komunitas, atau thumbnail video berkualitas tinggi secara gratis.
+            </p>
+
+            <form id="formDownload" class="max-w-2xl mx-auto space-y-6 text-left">
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-2 px-1">
+                        <label id="label-url" class="inline-flex items-center text-xs font-extrabold uppercase tracking-widest text-red-600 select-none">Tautan YouTube</label>
+                            
+                        <span class="relative inline-flex items-center group/tooltip cursor-help">
+                            <svg class="w-4 h-4 text-zinc-400 hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            <span id="text-tooltip-box" class="absolute bottom-full left-1/2 -translate-x-1/4 mb-2 w-72 sm:w-[400px] p-4 bg-white backdrop-blur-sm text-black text-[11px] font-normal rounded-xl shadow-xl border border-zinc-700/50 opacity-0 invisible group-hover/tooltip:opacity-90 group-hover/tooltip:visible transition-all duration-300 z-50 text-left block leading-relaxed tracking-normal pointer-events-none">
+                                Konten yang Anda unduh hanya untuk penggunaan pribadi dan non-komersial. Anda setuju untuk tidak mendistribusikan, menyalin, atau memperjualbelikan konten tersebut.
+                            </span>
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow group flex items-center">
+                            <input type="url" name="url_video" id="input-url" placeholder="Tempelkan link video YouTube di sini..." required
+                                    onkeydown="if(event.key === 'Enter') { event.preventDefault(); periksaVideo(); }"
+                                    class="w-full pl-5 pr-16 py-4 rounded-2xl bg-white border border-zinc-200 text-zinc-900 placeholder-zinc-400 outline-none focus:outline-none focus:ring-4 focus:ring-red-500/10 focus:border-red-500/60 transition-all duration-300 text-sm font-medium shadow-md shadow-zinc-200/40">
+                                                                                        
+                            <div class="absolute right-2 flex items-center gap-2">
+                                <div id="url-divider" class="w-[1px] h-6 bg-zinc-200/80 group-focus-within:bg-red-200 transition-colors duration-300"></div>
+                                    
+                                <button type="button" id="btn-action-url" onclick="handleUrlAction()" class="p-2 rounded-xl text-zinc-400 hover:text-red-600 hover:bg-red-50 active:scale-90 transition-all duration-200 flex items-center justify-center cursor-pointer" title="Paste / Clear">
+                                    <svg id="icon-paste" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                                        </svg>
+                                    <svg id="icon-clear" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                </button>
+                            </div>
+                        </div>                            
+                            <button type="button" id="btn-periksa" onclick="periksaVideo()" class="relative group overflow-hidden min-w-[130px] px-7 py-3 text-sm font-extrabold text-white rounded-2xl shrink-0 flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.97]
+                            
+                                bg-gradient-to-b from-[#f97316] via-[#e11d48] to-[#9f1239]
+                                border border-[#9f1239]/60
+                                
+                                before:absolute before:inset-x-0 before:top-0.5 before:h-[35%] before:bg-gradient-to-b before:from-white/25 before:to-transparent before:rounded-t-2xl before:pointer-events-none
+                                
+                                shadow-[
+                                    inset_0_1px_1px_rgba(255,255,255,0.45),
+                                    inset_0_-3px_6px_rgba(0,0,0,0.45),
+                                    0_1px_1px_rgba(255,255,255,0.1),
+                                    0_6px_12px_rgba(244,63,94,0.25),
+                                    0_8px_16px_rgba(0,0,0,0.3)
+                                ]
+                                
+                                active:shadow-[
+                                    inset_0_4px_8px_rgba(0,0,0,0.6),
+                                    inset_0_-1px_1px_rgba(255,255,255,0.2),
+                                    0_2px_3px_rgba(0,0,0,0.2)
+                                ]">
+                                <!-- Efek Laser Tipis Elegan saat Hover -->
+                                <div class="absolute inset-0 w-1/3 h-full bg-white/15 skew-x-[-20deg] -translate-x-full group-hover:animate-[shine_0.75s_ease-in-out] pointer-events-none"></div>
+
+                                <span id="spinner-periksa" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                <span id="text-btn-periksa" class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">Periksa</span>
+                            </button>
+                    </div>
+                </div>
+                <div id="container-opsi-kualitas" class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4"></div>
+
+                    <div id="preview-section" class="hidden mt-8 pt-8 border-t border-zinc-100 space-y-6 transition-all duration-300 animate-scale-in">
+                        
+
+                        <!-- PERBAIKAN: Menambahkan max-w-2xl mx-auto agar di PC tidak melebar berlebihan -->
+                        <div id="main-preview-card" class="w-full max-w-2xl mx-auto flex flex-col sm:flex-row gap-5 bg-zinc-50 p-4 rounded-3xl border border-black items-center sm:items-start shadow-sm">
+                            <!-- PERBAIKAN: Mengubah h-32 menjadi h-auto aspect-video agar proporsional mengikuti standar video YouTube -->
+                            <div class="w-full sm:w-52 h-auto aspect-video rounded-2xl overflow-hidden shrink-0 flex items-center justify-center relative group">
+                                <!-- Menggunakan object-cover agar gambar penuh menutup bingkai 16:9 secara sempurna tanpa sisa gap -->
+                                <img id="video-thumb" src="" alt="Thumbnail" class="w-full h-full object-cover hidden transition-transform duration-500 group-hover:scale-105 rounded-2xl">
+                                <span id="thumb-placeholder" class="text-xs font-medium text-zinc-400 absolute">🎬 No Preview</span>
+                            </div>
+                            <div class="text-center sm:text-left space-y-2.5 py-1 flex-grow w-full">
+                                <h3 id="video-title" class="font-extrabold text-base md:text-lg text-zinc-900 line-clamp-2 leading-snug">Judul Video</h3>
+                                <p id="video-duration" class="text-xs font-black text-red-600 bg-gradient-to-r from-red-50 to-rose-50 border border-red-100 px-3 py-1.5 rounded-xl inline-block shadow-sm">Durasi: --:--</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4" id="wadahKualitasUtama">
+                            <label id="label-kualitas" class="block text-center text-xs font-extrabold uppercase tracking-widest text-red-600 pl-1 mb-2">Pilih Kualitas Langsung</label>
+                            
+                            <!-- KATEGORI 1: FORMAT VIDEO -->
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2 px-1 text-rose-500 font-black text-xs uppercase tracking-wider">
+                                    <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                    Format Video
+                                </div>
+                                
+                                <div class="border border-black rounded-2xl bg-zinc-50 divide-y divide-zinc-100 shadow-sm overflow-hidden">
+                                    <!-- Pilihan 1080p (DEFAULT CHECKED) -->
+                                    <!-- Menggunakan hover:bg-rose-100/70 untuk warna rose yang lebih tebal saat di-hover -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="1080p" class="peer hidden" checked>
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 shrink-0">MP4</span>
+                                            <span class="font-extrabold text-zinc-900 text-sm sm:text-base">1080p <span class="text-[10px] text-black font-bold ml-1">Full HD</span></span>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- Pilihan 720p -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="720p" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 shrink-0">MP4</span>
+                                            <span class="font-extrabold text-zinc-900 text-sm sm:text-base">720p <span class="text-[10px] text-black font-bold ml-1">HD</span></span>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- Pilihan 480p -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="480p" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 shrink-0">MP4</span>
+                                            <span class="font-extrabold text-zinc-800 text-sm sm:text-base">480p <span class="text-[10px] text-black font-bold ml-1">SD</span></span>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- Pilihan 360p -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="360p" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 shrink-0">MP4</span>
+                                            <span class="font-extrabold text-zinc-800 text-sm sm:text-base">360p <span class="text-[10px] text-black font-bold ml-1">SD</span></span>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- Pilihan 144p -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="144p" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 shrink-0">MP4</span>
+                                            <span class="font-extrabold text-zinc-800 text-sm sm:text-base">144p <span id="text-qual-144p-badge" class="text-[10px] text-black font-bold ml-1">Hemat Data</span></span>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- KATEGORI 2: OPSI TAMBAHAN -->
+                            <div class="space-y-2 pt-1">
+                                <div class="flex items-center gap-2 px-1 text-rose-500 font-black text-xs uppercase tracking-wider">
+                                    <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/>
+                                    </svg>
+                                    Opsi Tambahan
+                                </div>
+                                
+                                <div class="border border-black rounded-2xl bg-zinc-50 divide-y divide-zinc-100 shadow-sm overflow-hidden">
+                                    <!-- Pilihan Audio MP3 -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="audio_only" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0">MP3</span>
+                                            <div class="flex items-center gap-1.5 text-zinc-900 font-extrabold text-sm sm:text-base">
+                                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                                                </svg>
+                                                Audio MP3
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+
+                                    <!-- Pilihan Thumbnail -->
+                                    <label class="relative flex items-center justify-between p-3.5 cursor-pointer hover:bg-rose-100/70 transition-all duration-200 group">
+                                        <input type="radio" name="pilihan_kualitas" value="thumbnail" class="peer hidden">
+                                        <div class="absolute inset-0 bg-gradient-to-r from-rose-50/60 via-transparent to-transparent opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none border-l-4 border-transparent peer-checked:border-rose-500"></div>
+                                        
+                                        <div class="flex items-center gap-3.5 z-10">
+                                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-50 text-amber-600 border border-amber-100 shrink-0">IMG</span>
+                                            <div id="text-qual-thumb" class="flex items-center gap-1.5 text-zinc-900 font-extrabold text-sm sm:text-base">
+                                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 00-2 2z" />
+                                                </svg>
+                                                Thumbnail
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="z-10 w-5 h-5 rounded-full border border-zinc-200 flex items-center justify-center bg-zinc-50 peer-checked:bg-rose-500 peer-checked:border-rose-500 transition-all duration-200 shadow-inner">
+                                            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                                                        
+                            <!-- SUBMIT BUTTON UTAMA -->
+                            <button type="button" id="btnDownloadUtama" class="relative group overflow-hidden w-full mt-2 py-3.5 text-base font-black text-white rounded-2xl flex justify-center items-center gap-2 transition-all duration-150 active:scale-[0.98]
+                            
+                            bg-gradient-to-b from-[#f97316] via-[#e11d48] to-[#9f1239]
+                            border border-[#9f1239]/60
+                            
+                            before:absolute before:inset-x-0 before:top-0.5 before:h-[35%] before:bg-gradient-to-b before:from-white/25 before:to-transparent before:rounded-t-2xl before:pointer-events-none
+                            
+                            shadow-[
+                                inset_0_1px_1px_rgba(255,255,255,0.45),
+                                inset_0_-3px_6px_rgba(0,0,0,0.45),
+                                0_1px_1px_rgba(255,255,255,0.1),
+                                0_6px_12px_rgba(244,63,94,0.25),       
+                                0_8px_16px_rgba(0,0,0,0.3)
+                            ]
+                          
+                            active:shadow-[
+                                inset_0_4px_8px_rgba(0,0,0,0.6),
+                                inset_0_-1px_1px_rgba(255,255,255,0.2),
+                                0_2px_3px_rgba(0,0,0,0.2)
+                            ]">
+                                
+                                <div class="absolute inset-0 w-1/3 h-full bg-white/15 skew-x-[-20deg] -translate-x-full group-hover:animate-[shine_0.75s_ease-in-out] pointer-events-none"></div>
+
+                                <svg class="w-5 h-5 group-hover:translate-y-0.5 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                                </svg>
+                                <span id="text-btn-download" class="drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">Download Sekarang</span>
+                            </button>                  
+                        </div>
+                            
+            </form>
+        </main>
+
+        <div id="download-modal" class="hidden fixed inset-0 bg-zinc-950/20 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div class="bg-white border border-zinc-100 rounded-[2.5rem] max-w-md w-full p-6 md:p-8 text-center space-y-6 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] relative animate-scale-in">
+            <button onclick="tutupPopup()" id="btn-close-modal" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-all text-xs font-bold border border-zinc-200 px-3 py-1.5 rounded-xl bg-zinc-50 shadow-sm">✕ Tutup</button>
+
+            <div class="flex flex-col items-center space-y-4 pt-4">
+                <div id="modal-spinner" class="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                <div id="modal-checkmark" class="hidden w-16 h-16 text-emerald-600 animate-scale-in flex items-center justify-center">
+                    <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="#d1fae5"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4" class="animate-draw-check"></path>
+                    </svg>
+                </div>
+                <h4 class="font-black text-xl text-zinc-900 tracking-tight" id="modal-status-title">Sedang mendownload...</h4>
+                <div id="wrapper-progress" class="w-full bg-zinc-100 border border-zinc-200/60 h-4 rounded-full overflow-hidden p-0.5 relative shadow-inner">
+                    <div id="progress-bar" class="bg-gradient-to-r from-red-600 via-rose-50 to-orange-500 h-full w-0 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(239,68,68,0.3)]"></div>
+                </div>
+                <div id="progress-text" class="text-xs font-black text-red-600 bg-red-50 border border-red-100/60 px-3 py-1 rounded-full tracking-wider shadow-sm">0%</div>
+                <p class="text-xs text-zinc-500 max-w-xs leading-relaxed font-semibold" id="text-loading">Mohon tunggu sampai proses unduhan selesai sepenuhnya.</p>
+            </div>
+            <div id="ad-wrapper-section" class="pt-4 border-t border-zinc-100 text-center">
+                <p id="text-ad-desc" class="text-xs text-amber-800 font-extrabold bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 py-2.5 px-4 rounded-xl inline-block shadow-sm">
+                    Jangan tutup pop-up ini agar proses download tidak terputus.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    </Section>
+
+    <!-- ARTIKEL DEPAN -->
+    <section class="max-w-6xl mx-auto px-4 md:px-8 mt-16 mb-20">
+        <!-- Kontainer Putih Utama (Padding p-8 md:p-16 diratakan agar super lega) -->
+        <div class="bg-white rounded-3xl p-8 md:p-16 border border-zinc-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] w-full text-zinc-600 tracking-wide leading-loose">
+            
+            <!-- Header Tentang Kami -->
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight mb-6">Tentang Kami</h2>
+                <!-- Ukuran dinaikkan ke text-[15px] dan leading-loose agar bernapas lega -->
+                <p class="text-[15px] text-zinc-600 leading-loose">
+                    <strong class="text-zinc-900 font-semibold">MyYTDownloader</strong> adalah platform penyedia <em>web tools</em> gratis yang berfokus pada kecepatan, keamanan, dan kemudahan konversi serta pengunduhan video online. Kami hadir sebagai solusi praktis bagi siapa saja yang ingin menyimpan konten media favorit mereka langsung ke penyimpanan perangkat untuk dinikmati secara luring (<em>offline</em>), kapan saja dan di mana saja.
+                </p>
+            </div>
+
+            <!-- Judul Bagian Keunggulan -->
+            <div class="mt-20">
+                <h3 class="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight mb-8">Mengapa Memilih MyYTDownloader?</h3>
+                
+                <!-- Grid Kartu Keunggulan (gap dinaikkan ke gap-6 agar tidak rengket) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Kartu 1: Kemudahan -->
+                    <div class="p-6 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-3 transition-colors duration-150">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 rounded-lg bg-orange-100 text-orange-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </span>
+                            <h4 class="font-bold text-zinc-900 text-sm md:text-base">Kemudahan Tanpa Batas</h4>
+                        </div>
+                        <p class="text-zinc-500 text-[15px] leading-loose">Tidak perlu menginstal aplikasi tambahan atau mendaftarkan akun. Cukup salin tautan media, tempel di kolom yang tersedia, dan file Anda siap diunduh dalam hitungan detik.</p>
+                    </div>
+
+                    <!-- Kartu 2: Kecepatan -->
+                    <div class="p-6 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-3 transition-colors duration-150">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 rounded-lg bg-rose-100 text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </span>
+                            <h4 class="font-bold text-zinc-900 text-sm md:text-base">Kecepatan Maksimal</h4>
+                        </div>
+                        <p class="text-zinc-500 text-[15px] leading-loose">Didukung oleh infrastruktur server yang dioptimalkan untuk memproses konversi video secara instan tanpa mengurangi kualitas file asli.</p>
+                    </div>
+
+                    <!-- Kartu 3: Privasi -->
+                    <div class="p-6 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-3 transition-colors duration-150">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 rounded-lg bg-red-100 text-red-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            </span>
+                            <h4 class="font-bold text-zinc-900 text-sm md:text-base">Privasi yang Terjaga</h4>
+                        </div>
+                        <p class="text-zinc-500 text-[15px] leading-loose">Kami berkomitmen penuh untuk melindungi privasi Anda. Kami tidak pernah menyimpan file hasil unduhan atau melacak data pribadi sensitif Anda di server kami.</p>
+                    </div>
+
+                    <!-- Kartu 4: Multi-Platform -->
+                    <div class="p-6 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-3 transition-colors duration-150">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 rounded-lg bg-amber-100 text-amber-600 animate-pulse">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            </span>
+                            <h4 class="font-bold text-zinc-900 text-sm md:text-base flex items-center gap-1.5">
+                                Dukungan Multi-Platform 
+                                <span class="text-[9px] tracking-wider uppercase px-1.5 py-0.5 rounded-md bg-amber-500 text-white font-extrabold leading-none">Segera</span>
+                            </h4>
+                        </div>
+                        <p class="text-zinc-500 text-[15px] leading-loose">Saat ini kami melayani pengunduhan video YouTube. Pengunduh untuk platform populer seperti <strong>TikTok, Instagram, dan Threads</strong> akan segera hadir.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+    
+    <section class="max-w-6xl mx-auto px-4 md:px-8 mt-12 mb-16">
+        <!-- Kontainer Putih Utama (Sama persis dengan Tentang Kami) -->
+        <div class="bg-white rounded-3xl p-6 md:p-10 border border-zinc-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] w-full text-sm text-zinc-600 leading-relaxed">
+            
+            <!-- Judul Bagian Panduan -->
+            <div>
+                <h3 id="text-tut-title" class="text-xl font-bold text-zinc-900 tracking-tight mb-10">Cara Mengunduh Video YouTube</h3>
+                
+                <!-- Grid Langkah: Menggunakan gap-x-12 dan gap-y-14 agar antar langkah sangat luas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
+                    
+                    <!-- Langkah 1 -->
+                    <div class="flex flex-col justify-between space-y-4">
+                        <p id="text-step1" class="text-zinc-600">
+                            1. Buka aplikasi atau situs <strong class="text-zinc-900 font-semibold">YouTube</strong>, kemudian cari video yang Anda inginkan dan tekan tombol <strong class="text-zinc-900 font-semibold">Share</strong> (Bagikan).
+                        </p>
+                        <div class="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-2xl bg-zinc-50 border border-zinc-200/60 overflow-hidden flex items-center justify-center shadow-sm">
+                            <img src="path-ke-gambar-1.jpg" alt="Langkah 1" class="w-full h-full object-cover hidden">
+                            <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Gambar 4:3</span>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 2 -->
+                    <div class="flex flex-col justify-between space-y-4">
+                        <p id="text-step2" class="text-zinc-600">
+                            2. Pilih opsi <strong class="text-zinc-900 font-semibold">Salin Link</strong> (Copy Link) untuk menyalin alamat tautan video ke papan klip perangkat.
+                        </p>
+                        <div class="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-2xl bg-zinc-50 border border-zinc-200/60 overflow-hidden flex items-center justify-center shadow-sm">
+                            <img src="path-ke-gambar-2.jpg" alt="Langkah 2" class="w-full h-full object-cover hidden">
+                            <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Gambar 4:3</span>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 3 -->
+                    <div class="flex flex-col justify-between space-y-4">
+                        <p id="text-step3" class="text-zinc-600">
+                            3. Kembali ke platform kami, lalu <strong class="text-zinc-900 font-semibold">Tempelkan link</strong> video yang sudah disalin ke dalam kolom input di atas.
+                        </p>
+                        <div class="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-2xl bg-zinc-50 border border-zinc-200/60 overflow-hidden flex items-center justify-center shadow-sm">
+                            <img src="path-ke-gambar-3.jpg" alt="Langkah 3" class="w-full h-full object-cover hidden">
+                            <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Gambar 4:3</span>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 4 -->
+                    <div class="flex flex-col justify-between space-y-4">
+                        <p id="text-step4" class="text-zinc-600">
+                            4. Klik tombol <strong class="text-zinc-900 font-semibold">Periksa</strong>, tunggu beberapa saat hingga sistem memproses data, lalu pilih opsi resolusi/kualitas video.
+                        </p>
+                        <div class="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-2xl bg-zinc-50 border border-zinc-200/60 overflow-hidden flex items-center justify-center shadow-sm">
+                            <img src="path-ke-gambar-4.jpg" alt="Langkah 4" class="w-full h-full object-cover hidden">
+                            <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Gambar 4:3</span>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 5 -->
+                    <div class="flex flex-col justify-between space-y-4 md:col-span-2 md:max-w-md md:mx-auto md:w-full">
+                        <p id="text-step5" class="text-zinc-600">
+                            5. Terakhir, klik tombol <strong class="text-zinc-900 font-semibold">Download</strong> untuk langsung memulai proses pengunduhan video ke penyimpanan lokal Anda.
+                        </p>
+                        <div class="relative w-full max-w-xs mx-auto aspect-[4/3] rounded-2xl bg-zinc-50 border border-zinc-200/60 overflow-hidden flex items-center justify-center shadow-sm">
+                            <img src="path-ke-gambar-5.jpg" alt="Langkah 5" class="w-full h-full object-cover hidden">
+                            <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Gambar 4:3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+     
+    <!-- mb-24 memberi jarak aman yang luas dengan footer -->
+    <section class="max-w-3xl mx-auto px-6 py-12 border-t border-zinc-100 mt-20 mb-24 text-left text-[15px] tracking-wide">
+        <h2 class="text-xl md:text-2xl font-bold tracking-tight text-zinc-900 text-center mb-12">
+            Pertanyaan yang Sering Diajukan (FAQ)
+        </h2>
+
+        <div class="divide-y divide-zinc-100">
+            
+            <!-- Item FAQ 1 -->
+            <!-- py-7 memberikan ruang napas vertikal yang tinggi di sekitar garis -->
+            <div class="py-7 px-2">
+                <button onclick="toggleFaq(this)" class="faq-btn flex w-full items-center justify-between text-left focus:outline-none select-none">
+                    <!-- Font weight diubah ke font-medium agar tidak terlalu tebal dan penuh -->
+                    <h3 class="text-base font-medium text-zinc-900 w-11/12 pr-6 leading-relaxed">
+                        Apakah MyYTDownloader menyimpan data pribadi atau riwayat unduhan saya?
+                    </h3>
+                    <span class="faq-icon shrink-0 text-zinc-400 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </span>
+                </button>
+                <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out">
+                    <div class="overflow-hidden">
+                        <!-- leading-loose digunakan agar jarak antarbaris jawaban sama leganya dengan Tentang Kami -->
+                        <p class="text-zinc-600 mt-4 pr-6 leading-loose opacity-0 transition-opacity duration-200">
+                            <strong class="text-zinc-900 font-semibold">Sama sekali tidak.</strong> Kami sangat menjaga privasi Anda. MyYTDownloader tidak memerlukan pendaftaran akun, tidak meminta data pribadi, dan tidak pernah menyimpan riwayat tautan ataupun file yang Anda unduh. Semua proses konversi berjalan secara <span class="italic">real-time</span> dan otomatis terhapus dari sistem setelah unduhan selesai.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item FAQ 2 -->
+            <div class="py-7 px-2">
+                <button onclick="toggleFaq(this)" class="faq-btn flex w-full items-center justify-between text-left focus:outline-none select-none">
+                    <h3 class="text-base font-medium text-zinc-900 w-11/12 pr-6 leading-relaxed">
+                        Apakah situs ini aman dari virus, malware, atau iklan pop-up berbahaya?
+                    </h3>
+                    <span class="faq-icon shrink-0 text-zinc-400 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </span>
+                </button>
+                <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out">
+                    <div class="overflow-hidden">
+                        <p class="text-zinc-600 mt-4 pr-6 leading-loose opacity-0 transition-opacity duration-200">
+                            <strong class="text-zinc-900 font-semibold">100% Aman.</strong> Berbeda dengan platform pengunduh lain yang penuh dengan iklan jebakan (<span class="italic">pop-up</span> berbahaya), kami berkomitmen menyajikan <span class="italic">web tool</span> yang bersih, minimalis, dan ringan. Tidak ada skrip berbahaya atau <span class="italic">malware</span> yang akan terpasang di perangkat Anda.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item FAQ 3 -->
+            <div class="py-7 px-2">
+                <button onclick="toggleFaq(this)" class="faq-btn flex w-full items-center justify-between text-left focus:outline-none select-none">
+                    <h3 class="text-base font-medium text-zinc-900 w-11/12 pr-6 leading-relaxed">
+                        Fitur apa saja yang tersedia?
+                    </h3>
+                    <span class="faq-icon shrink-0 text-zinc-400 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </span>
+                </button>
+                <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out">
+                    <div class="overflow-hidden">
+                        <p class="text-zinc-600 mt-4 pr-6 leading-loose opacity-0 transition-opacity duration-200">
+                            Hanya dengan menempel satu link YouTube, Anda sudah bisa menikmati fitur unduhan video kualitas HD 1080p hingga 144p, konversi audio langsung ke MP3, mengunduh file YouTube Shorts, mengambil gambar thumbnail dengan resolusi tinggi, serta memproses konten dari postingan komunitas YouTube.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="w-full text-center mt-10 py-6 px-4 text-[11px] text-zinc-700/90 border-t border-zinc-200/100 bg-zinc-200/40 backdrop-blur-sm font-semibold tracking-wide relative z-10 flex flex-col items-center gap-2.5">
+        <p id="text-footer-copyright">© 2026 Myytownloader.</p>
+        <p id="text-footer-legal" class="max-w-2xl text-center leading-relaxed text-zinc-700/70 font-medium">
+            Nama pada situs ini hanya bersifat deskriptif untuk menjelaskan fungsi alat. YouTube adalah merek dagang terdaftar milik Google LLC, dan situs ini tidak memiliki hubungan afiliasi atau sponsor resmi dengan pemilik hak cipta tersebut.
+        </p>
+
+        <div class="mt-5 mb-6 flex flex-wrap justify-center gap-x-6 gap-y-4 text-zinc-500">
+            <a href="/legal?tab=privasi" class="hover:text-red-600 underline">Kebijakan Privasi</a>
+            <a href="/legal?tab=penyangkalan" class="hover:text-red-600 underline">Penyangkalan</a>
+            <a href="/legal?tab=tentang" class="hover:text-red-600 underline">Tentang Kami</a>
+        </div>
+
+    </footer>
+
+    <script>
+        // FUNGSI HEADER
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('main-header');
+            const triggerElement = document.getElementById('content-trigger');
+            
+            if (triggerElement && header) {
+                const triggerTop = triggerElement.getBoundingClientRect().top;
+                
+                // Ambil elemen teks dan tombol kembali di dalam header
+                const headerText = header.querySelector('span');
+                const headerLink = header.querySelector('a:last-child');
+                
+                // Jika sudah menyentuh batas atas (65px)
+                if (triggerTop <= 65) {
+                    // Ubah ke PUTIH SOLID BERSIH (100% tanpa transparan)
+                    header.style.backgroundColor = 'rgb(255, 255, 255)'; 
+                    
+                    // Hapus backdrop-blur-md agar tidak ada efek kaca tembus pandang
+                    header.classList.add('shadow-[0_4px_30px_rgba(0,0,0,0.05)]');
+                    header.classList.remove('backdrop-blur-md'); 
+                    
+                    // Ubah teks menjadi gelap agar terbaca di background putih
+                    if(headerText) headerText.className = "text-2xl font-black tracking-wide text-zinc-900 transition-colors duration-300";
+                    if(headerLink) headerLink.className = "text-sm font-medium text-zinc-600 hover:text-red-600 transition-colors duration-300";
+                } else {
+                    // Kembalikan ke transparan penuh saat di atas
+                    header.style.backgroundColor = 'transparent';
+                    header.classList.remove('shadow-[0_4px_30px_rgba(0,0,0,0.05)]');
+                    
+                    // Kembalikan teks menjadi putih
+                    if(headerText) headerText.className = "text-2xl font-black tracking-wide text-white transition-colors duration-300";
+                    if(headerLink) headerLink.className = "text-sm font-medium text-white hover:text-red-600 transition-colors duration-300";
+                }
+            }
+        });
+
+        let bahasaAktif = 'id';
+        
+        const kamus = {
+            id: {
+                title: "YT Downloader", desc: "Satu alat, semua format. Unduh video, MP3, atau thumbnail YouTube berkualitas tinggi secara gratis.", 
+                label_url: "Tautan YouTube", label_kualitas: "Pilih Kualitas Langsung",
+                input: "Tempelkan link video YouTube di sini...",
+                btn_periksa: "Periksa", memeriksa: "Memeriksa...", alert_url: "Harap masukkan tautan video terlebih dahulu!",
+                alert_gagal: "Gagal memvalidasi video: ", video_deteksi: "Video Terdeteksi (Silakan lanjutkan unduhan)", durasi_deteksi: "Durasi: Terdeteksi",
+                duration_label: "Durasi",
+                btn: "Download Sekarang", btn_loading: "Memproses... (Mohon tunggu)",
+                modal_loading_title: "Sedang mendownload...", modal_loading_desc: "Mohon tunggu sampai proses unduhan selesai sepenuhnya.",
+                modal_sukses_title: "Download Selesai!", modal_sukses_desc: "File berhasil dikirim ke folder browser perangkat Anda.",
+                modal_gagal_title: "❌ Proses Gagal", modal_gagal_desc: "Terjadi kesalahan sistem saat mengonversi video.",
+                tut_title: "Cara Mengambil Link Video:", step1: "Buka aplikasi atau web YouTube.", step2: "Klik ikon Bagikan (Share) di bawah video.", step3: "Pilih 'Salin Tautan' (Copy link) dan tempel di atas.",
+                close_btn: "✕ Tutup", ad_desc: "Jangan tutup pop-up ini agar proses download tidak terputus.",
+                qual_audio_badge: "Hanya Suara", qual_thumb: "Thumbnail", qual_thumb_badge: "Gambar HD", qual_144p_badge: "Hemat Data",
+                tooltip_text: "Konten yang Anda unduh hanya untuk penggunaan pribadi dan non-komersial. Anda setuju untuk tidak mendistribusikan, menyalin, atau memperjualbelikan konten tersebut.",
+                full_disclaimer_text: "Alat ini hanya untuk penggunaan pribadi dan non-komersial. Kami tidak menyimpan atau mendistribusikan konten berhak cipta apa pun, segala bentuk pelanggaran hukum adalah tanggung jawab penuh pengguna.",
+                footer_copyright: "© 2026 Myytdownloader.", btn_unduh_slide: "Unduh Slide Ini", disclaimer_title: "PERNYATAAN HUKUM / DISCLAIMER:",
+                footer_legal: "Nama pada situs ini hanya bersifat deskriptif untuk menjelaskan fungsi alat. YouTube adalah merek dagang terdaftar milik Google LLC, dan situs ini tidak memiliki hubungan afiliasi atau sponsor resmi dengan pemilik hak cipta tersebut."
+            },
+            en: {
+                title: "YT Downloader", desc: "One tool, all formats. Download YouTube videos, MP3 audio, or high-quality thumbnails for free.", 
+                label_url: "YouTube Link", label_kualitas: "Select Quality Directly",
+                input: "Paste YouTube video link here...",
+                btn_periksa: "Check", memeriksa: "Checking...", alert_url: "Please enter a video link first!",
+                alert_gagal: "Failed to validate video: ", video_deteksi: "Video Detected", durasi_deteksi: "Duration: Detected",
+                duration_label: "Duration",
+                btn: "Download Now", btn_loading: "Processing...",
+                modal_loading_title: "Downloading...", modal_loading_desc: "Please wait until the download completes completely.",
+                modal_sukses_title: "Download Completed!", modal_sukses_desc: "File successfully sent to your browser.",
+                modal_gagal_title: "❌ Process Failed", modal_gagal_desc: "System error occurred.",
+                tut_title: "How to Get Link:", step1: "Open YouTube app or web.", step2: "Click Share icon.", step3: "Choose 'Copy link' and paste here.",
+                close_btn: "✕ Close", ad_desc: "Do not close this pop-up so the download process is not interrupted.",
+                qual_audio_badge: "Audio Only", qual_thumb: "Thumbnail", qual_thumb_badge: "HD Image", qual_144p_badge: "Data Saver",
+                tooltip_text: "Content downloaded is strictly for personal and non-commercial use. You agree not to distribute, copy, or resell the content.",
+                full_disclaimer_text: "This tool is for personal and non-commercial use only. We do not host copyrighted content; any legal violations are the sole responsibility of the user.",
+                footer_copyright: "© 2026 Myytdownloader.", btn_unduh_slide: "Download This Slide", disclaimer_title: "LEGAL DISCLAIMER:", 
+                footer_legal: "The name on this site is purely descriptive to illustrate the tool's functionality. YouTube is a trademark of Google LLC, and this site is not officially affiliated with or sponsored by the copyright owner."
+            },
+            'hi': {
+                title: "YT Downloader", desc: "एक टूल, सभी फॉर्मेट। YouTube वीडियो, MP3, या उच्च गुणवत्ता वाले थंबनेल मुफ्त में डाउनलोड करें।", 
+                label_url: "YouTube लिंक", label_kualitas: "सीधे गुणवत्ता चुनें",
+                input: "YouTube वीडियो लिंक यहाँ पेस्ट करें...",
+                btn_periksa: "जांचें", memeriksa: "जांच की जा रही है...", alert_url: "कृपया पहले वीडियो लिंक दर्ज करें!",
+                alert_gagal: "वीडियो सत्यापित करने में विफल: ", video_deteksi: "वीडियो मिल गया (कृपया डाउनलोड जारी रखें)", durasi_deteksi: "अवधि: पाई गई",
+                duration_label: "अवधि",
+                btn: "अभी डाउनलोड करें", btn_loading: "प्रक्रिया जारी है... (कृपया प्रतीक्षा करें)",
+                modal_loading_title: "डाउनलोड हो रहा है...", modal_loading_desc: "कृपया डाउनलोड प्रक्रिया पूरी तरह समाप्त होने तक प्रतीक्षा करें।",
+                modal_sukses_title: "डाउनलोड पूरा हुआ!", modal_sukses_desc: "फ़ाइल आपके डिवाइस के ब्राउज़र फ़ोल्डर में सफलतापूर्वक भेज दी गई है।",
+                modal_gagal_title: "❌ प्रक्रिया विफल", modal_gagal_desc: "वीडियो कनवर्ट करते समय सिस्टम त्रुटि हुई।",
+                tut_title: "वीडियो लिंक कैसे प्राप्त करें:", step1: "YouTube ऐप या वेबसाइट खोलें।", step2: "वीडियो के नीचे शेयर (Share) आइकन पर क्लिक करें।", step3: "'लिंक कॉपी करें' (Copy link) चुनें और ऊपर पेस्ट करें।",
+                close_btn: "✕ बंद करें", ad_desc: "इस पॉप-अप को बंद न करें ताकि डाउनलोड प्रक्रिया में कोई बाधा न आए।",
+                qual_audio_badge: "केवल ऑडियो", qual_thumb: "थंबनेल", qual_thumb_badge: "HD छवि", qual_144p_badge: "डेटा बचत",
+                tooltip_text: "आपके द्वारा डाउनलोड की गई सामग्री केवल व्यक्तिगत और गैर-व्यावसायिक उपयोग के लिए है। आप इस सामग्री को वितरित, कॉपी या बेचने के लिए सहमत नहीं हैं।",
+                full_disclaimer_text: "यह टूल केवल व्यक्तिगत और गैर-व्यावसायिक उपयोग के लिए है। हम किसी भी कॉपीराइट सामग्री को संग्रहीत या वितरित नहीं करते हैं, किसी भी प्रकार का कानूनी उल्लंघन पूरी तरह से उपयोगकर्ता की ज़िम्मेदारी है।",
+                footer_copyright: "© 2026 Myytdownloader.", btn_unduh_slide: "यह स्लाइड डाउनलोड करें", disclaimer_title: "कानूनी अस्वीकरण / DISCLAIMER:",
+                footer_legal: "इस साइट पर नाम केवल टूल के कार्य को समझाने के लिए वर्णनात्मक है। YouTube, Google LLC का एक पंजीकृत ट्रेडमार्क है, और इस साइट का कॉपीराइट स्वामी के साथ कोई आधिकारिक संबद्धता या प्रायोजन संबंध नहीं है।"
+            },
+            'es': { 
+                title: "YT Downloader", desc: "Una herramienta, todos los formatos. Descarga videos, MP3 o miniaturas de YouTube en alta calidad gratis.", 
+                label_url: "Enlace de YouTube", label_kualitas: "Seleccionar Calidad Directa",
+                input: "Pega el enlace del video de YouTube aquí...",
+                btn_periksa: "Verificar", memeriksa: "Verificando...", alert_url: "¡Por favor, introduce el enlace del video primero!",
+                alert_gagal: "Error al validar el video: ", video_deteksi: "Video Detectado (Por favor, continúa con la descarga)", durasi_deteksi: "Duración: Detectada",
+                duration_label: "Duración",
+                btn: "Descargar Ahora", btn_loading: "Procesando... (Por favor, espera)",
+                modal_loading_title: "Descargando...", modal_loading_desc: "Por favor, espera hasta que el proceso de descarga se haya completado por completo.",
+                modal_sukses_title: "¡Descarga Completada!", modal_sukses_desc: "El archivo se ha enviado correctamente a la carpeta del navegador de tu dispositivo.",
+                modal_gagal_title: "❌ Proceso Fallido", modal_gagal_desc: "Ocurrió un error del sistema al convertir el video.",
+                tut_title: "Cómo obtener el enlace del video:", step1: "Abre la aplicación o sitio web de YouTube.", step2: "Haz clic en el icono Compartir (Share) debajo del video.", step3: "Selecciona 'Copiar enlace' (Copy link) y pégalo arriba.",
+                close_btn: "✕ Cerrar", ad_desc: "No cierres esta ventana emergente para que el proceso de descarga no se interrumpa.",
+                qual_audio_badge: "Solo Audio", qual_thumb: "Miniatura", qual_thumb_badge: "Imagen HD", qual_144p_badge: "Ahorro de Datos",
+                tooltip_text: "El contenido que descargas es solo para uso personal y no comercial. Aceptas no distribuir, copiar ni comercializar dicho contenido.",
+                full_disclaimer_text: "Esta herramienta es solo para uso personal y no comercial. No almacenamos ni distribuimos ningún contenido protegido por derechos de autor, cualquier forma de infracción legal es responsabilidad exclusiva del usuario.",
+                footer_copyright: "© 2026 Myytdownloader.", btn_unduh_slide: "Descargar esta diapositiva", disclaimer_title: "AVISO LEGAL / DISCLAIMER:",
+                footer_legal: "El nombre en este sitio es solo descriptivo para explicar la función de la herramienta. YouTube es una marca comercial registrada de Google LLC, y este sitio no tiene ninguna afiliación oficial ni patrocinio con el propietario de los derechos de autor."
+            },
+            'tr': { 
+                title: "YT Downloader", desc: "Tek araç, tüm formatlar. Ücretsiz olarak yüksek kaliteli YouTube videoları, MP3 veya küçük resimler indirin.", 
+                label_url: "YouTube Bağlantısı", label_kualitas: "Doğrudan Kalite Seçin",
+                input: "YouTube video bağlantısını buraya yapıştırın...",
+                btn_periksa: "Kontrol Et", memeriksa: "Kontrol ediliyor...", alert_url: "Lütfen önce video bağlantısını girin!",
+                alert_gagal: "Video doğrulanırken hata oluştu: ", video_deteksi: "Video Algılandı (Lütfen indirmeye devam edin)", durasi_deteksi: "Süre: Algılandı",
+                duration_label: "Süre",
+                btn: "Şimdi İndir", btn_loading: "İşleniyor... (Lütfen bekleyin)",
+                modal_loading_title: "İndiriliyor...", modal_loading_desc: "Lütfen indirme işlemi tamamen bitene kadar bekleyin.",
+                modal_sukses_title: "İndirme Tamamlandı!", modal_sukses_desc: "Dosya, cihazınızın tarayıcı klasörüne başarıyla gönderildi.",
+                modal_gagal_title: "❌ İşlem Başarısız", modal_gagal_desc: "Video dönüştürülürken bir sistem hatası oluştu.",
+                tut_title: "Video Bağlantısı Nasıl Alınır:", step1: "YouTube uygulamasını veya web sitesini açın.", step2: "Videonun altındaki Paylaş (Share) simgesine tıklayın.", step3: "'Bağlantıyı Kopyala' (Copy link) seçeneğini seçin ve yukarıya yapıştırın.",
+                close_btn: "✕ Kapat", ad_desc: "İndirme işleminin kesintiye uğramaması için lütfen bu açılır pencereyi kapatmayın.",
+                qual_audio_badge: "Sadece Ses", qual_thumb: "Küçük Resim", qual_thumb_badge: "HD Resim", qual_144p_badge: "Veri Tasarrufu",
+                tooltip_text: "İndirdiğiniz içerik yalnızca kişisel ve ticari olmayan kullanım içindir. Bu içeriği dağıtmamayı, kopyalamamayı veya satmamayı kabul ediyorsunuz.",
+                full_disclaimer_text: "Bu araç yalnızca kişisel ve ticari olmayan kullanım içindir. Telif hakkıyla korunan hiçbir içeriği saklamıyoruz veya dağıtmıyoruz, her türlü yasal ihlal tamamen kullanıcının sorumluluğundadır.",
+                footer_copyright: "© 2026 Myytdownloader.", btn_unduh_slide: "Bu Slaytı İndir", disclaimer_title: "YASAL UYARI / DISCLAIMER:",
+                footer_legal: "Bu sitedeki isim, yalnızca aracın işlevini açıklamak için tanımlayıcı niteliktedir. YouTube, Google LLC'nin tescilli ticari markasıdır ve bu sitenin telif hakkı sahibiyle hiçbir resmi ortaklığı veya sponsorluk bağı yoktur."
+            }
+        };
+
+        // FUNGSI INPUT URL 
+
+        const urlInput = document.getElementById('input-url');
+        const iconPaste = document.getElementById('icon-paste');
+        const iconClear = document.getElementById('icon-clear');
+
+        if(urlInput) {
+            urlInput.addEventListener('input', toggleUrlIcon);
+        }
+
+        function toggleUrlIcon() {
+            if (urlInput && urlInput.value.length > 0) {
+                iconPaste.classList.add('hidden');
+                iconClear.classList.remove('hidden');
+            } else if (iconPaste && iconClear) {
+                iconPaste.classList.remove('hidden');
+                iconClear.classList.add('hidden');
+            }
+        }
+
+        async function handleUrlAction() {
+            if (!urlInput) return;
+            if (urlInput.value.length > 0) {
+                urlInput.value = '';
+                toggleUrlIcon();
+                document.getElementById('preview-section').classList.add('hidden');
+                urlInput.focus();
+            } else {
+                if (!navigator.clipboard || !navigator.clipboard.readText) {
+                    urlInput.focus();
+                    alert("Fitur tombol 'Paste Otomatis' diblokir oleh sistem keamanan browser PC karena tidak menggunakan protokol HTTPS atau Localhost.\n\nSolusi: Silakan gunakan privat keyboard 'Ctrl + V' atau klik kanan lalu pilih 'Paste'.");
+                    return;
+                }
+
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        urlInput.value = text;
+                        toggleUrlIcon();
+                    }
+                } catch (err) {
+                    urlInput.focus();
+                    console.error('Gagal mengakses papan klip: ', err);
+                    alert("Izin akses Clipboard ditolak. Silakan berikan izin akses di browser Anda, atau gunakan kombinasi tombol 'Ctrl + V'.");
+                }
+            }
+        }
+
+        // FUNGSI PENERJEMAHAN (SATUAN WAKTU PREVIEW, MENU BAHASA, DAN BAHASA KESELURUHAN)
+
+        function terjemahkanSatuanWaktu(stringDurasi, targetLang) {
+            let hasil = stringDurasi.toLowerCase();
+            if (targetLang === 'en') {
+                hasil = hasil.replace(/jam/g, 'hours').replace(/menit/g, 'minutes').replace(/detik/g, 'seconds');
+            }
+            return hasil;
+        }
+
+        function toggleLangMenu() {
+            const dropdown = document.getElementById('lang-dropdown');
+            const chevron = document.getElementById('lang-chevron');
+            if (dropdown && chevron) {
+                dropdown.classList.toggle('hidden');
+                chevron.classList.toggle('rotate-180');
+            }
+        }
+
+        function pilihBahasaKustom(kodeBahasa, teksTombol) {
+            const realSelect = document.getElementById('lang-switch');
+            
+            if (realSelect) {
+                realSelect.value = kodeBahasa;
+                ubahBahasa(); 
+            }
+            toggleLangMenu();
+        }
+
+        // menutup menu bahasa otomatis jika user mengklik di luar area tombol bahasa
+        window.addEventListener('click', function(e) {
+            const btn = document.getElementById('lang-btn');
+            const dropdown = document.getElementById('lang-dropdown');
+            const chevron = document.getElementById('lang-chevron');
+            
+        // periksa apakah area yang diklik berada di luar tombol utama atau di luar laci dropdown
+            if (btn && dropdown && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+                if (chevron) chevron.classList.remove('rotate-180');
+            }
+        });
+
+        // fungsi ubah bahasa setiap teks berdasarkan id title
+        function ubahBahasa() {
+            const selector = document.getElementById('lang-switch');
+            bahasaAktif = selector.value;
+            localStorage.setItem('bahasaPilihan', bahasaAktif);
+
+            const activeLangText = document.getElementById('active-lang-text');
+            if (activeLangText) {
+                activeLangText.innerText = bahasaAktif.toUpperCase();
+            }
+
+            const k = kamus[bahasaAktif];
+            if (!k) return;
+
+            document.getElementById('text-title').innerText = k.title;
+            document.getElementById('text-desc').innerText = k.desc;
+            document.getElementById('label-url').innerText = k.label_url;
+            document.getElementById('input-url').placeholder = k.input;
+            document.getElementById('text-btn-periksa').innerText = document.getElementById('spinner-periksa').classList.contains('hidden') ? k.btn_periksa : k.memeriksa;
+            document.getElementById('text-tut-title').innerText = k.tut_title;
+            document.getElementById('text-step1').innerText = k.step1;
+            document.getElementById('text-step2').innerText = k.step2;
+            document.getElementById('text-step3').innerText = k.step3;
+            document.getElementById('btn-close-modal').innerText = k.close_btn;
+            document.getElementById('text-ad-desc').innerText = k.ad_desc;
+            document.getElementById('text-qual-thumb').innerText = k.qual_thumb;
+            document.getElementById('text-qual-thumb-badge').innerText = k.qual_thumb_badge;
+            document.getElementById('text-qual-audio-badge').innerText = k.qual_audio_badge;
+            document.getElementById('text-qual-144p-badge').innerText = k.qual_144p_badge;
+            document.getElementById('text-tooltip-box').innerText = k.tooltip_text;
+            document.getElementById('text-full-disclaimer').innerText = k.full_disclaimer_text;
+            document.getElementById('text-footer-copyright').innerText = k.footer_copyright;
+            document.getElementById('text-footer-legal').innerText = k.footer_legal;
+            document.getElementById('text-disclaimer').innerText = k.disclaimer_title;
+            document.querySelectorAll('.text-tombol-slide').forEach(tombol => {tombol.innerText = k.btn_unduh_slide;});
+            
+            const labelKualitas = document.getElementById('label-kualitas');
+            if (labelKualitas) labelKualitas.innerText = k.label_kualitas;
+
+            const durationElem = document.getElementById('video-duration');
+            if (durationElem && durationElem.dataset.rawDuration) {
+                if (durationElem.dataset.rawDuration.includes("Postingan")) {
+                    durationElem.innerText = durationElem.dataset.rawDuration;
+                } else {
+                    durationElem.innerText = k.duration_label + ": " + terjemahkanSatuanWaktu(durationElem.dataset.rawDuration, bahasaAktif);
+                }
+            }
+        }
+
+        // FUNGSI PEMERIKSAAN VIDEO SEBELUM DOWNLOAD
+        
+        async function periksaVideo() {
+            const btnPeriksa = document.getElementById('btn-periksa');
+            const spinnerPeriksa = document.getElementById('spinner-periksa');
+            const textBtnPeriksa = document.getElementById('text-btn-periksa');
+            const previewSection = document.getElementById('preview-section');
+            const imgElem = document.getElementById('video-thumb');
+            const placeholderElem = document.getElementById('thumb-placeholder');
+            
+            // Elemen kontrol UI baru untuk kondisional rendering
+            const mainPreviewCard = document.getElementById('main-preview-card');
+            const btnDownloadUtama = document.getElementById('btnDownloadUtama');
+            const wadahKualitasUtama = document.getElementById('wadahKualitasUtama');
+
+            // VALIDASI INPUT KOSONG
+            if (!urlInput || !urlInput.value) {
+                alert(kamus[bahasaAktif]?.alert_url || "Silakan masukkan tautan video terlebih dahulu!");
+                return;
+            }
+
+            // VALIDASI TAUTAN KHUSUS YOUTUBE
+            const urlValue = urlInput.value.toLowerCase();
+            if (!urlValue.includes('youtube.') && !urlValue.includes('youtu.be')) {
+                alert(bahasaAktif === 'en' ? "Please enter a valid YouTube video link!" : "Mohon masukkan link video YouTube yang valid!");
+                return;
+            }
+
+            // AKTIFKAN STATUS PEMERIKSAAN PADA TOMBOL
+            btnPeriksa.disabled = true;
+            spinnerPeriksa.classList.remove('hidden');
+            textBtnPeriksa.classList.add('hidden');
+
+            // MEMBERSIHKAN ELEMEN SLIDE LAMA
+            const existingPhotoContainer = document.getElementById('photo-slides-container');
+            if (existingPhotoContainer) existingPhotoContainer.remove();
+
+            try {
+                // MENGIRIM PERMINTAAN DATA KE SERVER backend
+                const respon = await fetch('/periksa_video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ 'url_video': urlInput.value })
+                });
+                const data = await respon.json();
+
+                // PEMROSESAN DATA JIKA BERHASIL
+                if (data.status === 'sukses') {
+                    document.getElementById('video-title').innerText = data.judul;
+                    const durationElem = document.getElementById('video-duration');
+                    durationElem.dataset.rawDuration = data.durasi; 
+                    
+                    // Format tampilan durasi waktu video
+                    if (data.durasi && data.durasi.includes("Postingan")) {
+                        durationElem.innerText = data.durasi;
+                    } else {
+                        durationElem.innerText = (kamus[bahasaAktif]?.duration_label || "Durasi") + ": " + terjemahkanSatuanWaktu(data.durasi, bahasaAktif);
+                    }
+
+                    // KATEGORI FORMAT UTAMA PREVIEW
+                    if (data.tipe !== 'photo') {
+                        // memunculkan kembali format utama preview video
+                        if (mainPreviewCard) mainPreviewCard.classList.remove('hidden');
+                        if (btnDownloadUtama) btnDownloadUtama.classList.remove('hidden');
+                        if (wadahKualitasUtama) wadahKualitasUtama.classList.remove('hidden');
+                        
+                        // memuat gambar thumbnail video
+                        if (data.thumbnail) {
+                            if (imgElem) {
+                                imgElem.src = data.thumbnail;
+                                imgElem.classList.remove('hidden');
+                            }
+                            if (placeholderElem) placeholderElem.classList.add('hidden');
+                        }
+
+                        // memproses daftar pilihan resolusi kualitas video
+                        if (data.pilihan_download && data.pilihan_download.length > 0 && wadahKualitasUtama) {
+                            const opsiDiizinkan = data.pilihan_download.map(opsi => {
+                                if (opsi.value.startsWith('yt_res_')) return opsi.value.replace('yt_res_', '') + 'p';
+                                if (opsi.value === 'mp3_audio') return 'audio_only';
+                                if (opsi.value === 'yt_thumb') return 'thumbnail';
+                                return opsi.value;
+                            });
+
+                            const semuaLabelKotak = wadahKualitasUtama.querySelectorAll('label');
+                            semuaLabelKotak.forEach(label => {
+                                const radioInput = label.querySelector('input[type="radio"]');
+                                if (radioInput) {
+                                    if (opsiDiizinkan.includes(radioInput.value)) {
+                                        label.classList.remove('hidden');
+                                    } else {
+                                        label.classList.add('hidden');
+                                    }
+                                    radioInput.checked = false; 
+                                }
+                            });
+
+                            // otomatis memilih opsi kualitas pertama yang tersedia
+                            setTimeout(() => {
+                                // 1. Cari apakah opsi 1080p ada dan tidak disembunyikan
+                                let labelYangDipilih = Array.from(semuaLabelKotak).find(label => {
+                                    const input = label.querySelector('input[value="1080p"]');
+                                    return input && !label.classList.contains('hidden');
+                                });
+
+                                // 2. Jika 1080p tidak ada, baru pilih opsi pertama yang tersedia
+                                if (!labelYangDipilih) {
+                                    labelYangDipilih = Array.from(semuaLabelKotak).find(label => !label.classList.contains('hidden'));
+                                }
+
+                                // 3. Aktifkan radio dan visualnya
+                                if (labelYangDipilih) {
+                                    const radioTarget = labelYangDipilih.querySelector('input[type="radio"]');
+                                    if (radioTarget) {
+                                        radioTarget.checked = true;
+                                        radioTarget.dispatchEvent(new Event('change', { bubbles: true })); // Memicu warna rose & centang
+                                    }
+                                }
+                            }, 50);
+                        }
+
+                    // KATEGORI POSTINGAN KOMUNITAS / SLIDE FOTO PREVIEW
+                    } else if (data.slides && data.slides.length > 0) {
+                        // menyembunyikan format utama preview video
+                        if (mainPreviewCard) mainPreviewCard.classList.add('hidden');
+                        if (btnDownloadUtama) btnDownloadUtama.classList.add('hidden');
+                        if (wadahKualitasUtama) wadahKualitasUtama.classList.add('hidden');
+
+                        // membuat wadah grid pembungkus foto slide baru
+                        const fotoGridWrapper = document.createElement('div');
+                        fotoGridWrapper.id = 'photo-slides-container';
+                        fotoGridWrapper.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 w-full';
+
+                        // inisialisasi kode penanda nama berkas youtube
+                        const prefixPlatform = 'yt_slide_';
+
+                        // membuat struktur kartu slide foto secara berulang
+                        data.slides.forEach((slide, index) => { 
+                            const cardSlide = document.createElement('div');
+                            cardSlide.className = 'bg-zinc-50 p-5 rounded-[0.5rem] border border-black flex flex-col items-center gap-4 shadow-[0_10px_30px_rgba(0,0,0,0.02)] transition-all hover:shadow-[0_15px_40px_rgba(0,0,0,0.05)]';
+                            
+                            const k = kamus[bahasaAktif];
+                            const valueDownloadAkurat = slide.value_download ? slide.value_download : `${prefixPlatform}${index}`;
+
+                            cardSlide.innerHTML = `
+                                <span class="text-xs text-black px-4 py-1.5 rounded-full font-black tracking-wide">Slide ${slide.indeks}</span>
+                                <div class="w-full h-auto overflow-hidden flex items-center justify-center">
+                                    <img src="${slide.url_preview}" class="w-full h-auto object-contain transition-transform duration-500 hover:scale-103" alt="Slide ${slide.indeks}">
+                                </div>
+                                <button type="button" onclick="eksekusiUnduhSlide('${valueDownloadAkurat}', '${slide.url_preview}')" class="relative group overflow-hidden w-full py-3.5 text-sm font-extrabold text-white rounded-2xl flex justify-center items-center gap-2 transition-all duration-150 active:scale-[0.98]
+                                
+                                    bg-gradient-to-b from-[#f97316] via-[#e11d48] to-[#9f1239]
+                                    border border-[#9f1239]/60
+                                    
+                                    before:absolute before:inset-x-0 before:top-0.5 before:h-[35%] before:bg-gradient-to-b before:from-white/25 before:to-transparent before:rounded-t-2xl before:pointer-events-none
+                                    
+                                    shadow-[
+                                        inset_0_1px_1px_rgba(255,255,255,0.45),
+                                        inset_0_-3px_6px_rgba(0,0,0,0.45),
+                                        0_1px_1px_rgba(255,255,255,0.1),
+                                        0_6px_12px_rgba(244,63,94,0.25),
+                                        0_8px_16px_rgba(0,0,0,0.3)
+                                    ]
+                                    
+                                    active:shadow-[
+                                        inset_0_4px_8px_rgba(0,0,0,0.6),
+                                        inset_0_-1px_1px_rgba(255,255,255,0.2),
+                                        0_2px_3px_rgba(0,0,0,0.2)
+                                    ]">
+                                     
+                                    <div class="absolute inset-0 w-1/3 h-full bg-white/15 skew-x-[-20deg] -translate-x-full group-hover:animate-[shine_0.75s_ease-in-out] pointer-events-none"></div>
+
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    <span class="text-tombol-slide drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">${k.btn_unduh_slide}</span> 
+                                </button>
+                            `;
+                            fotoGridWrapper.appendChild(cardSlide);
+                        });
+
+                        if (previewSection) previewSection.appendChild(fotoGridWrapper);
+                    }
+
+                    // MEMUNCUKKAN BAGIAN PREVIEW KESELURUHAN
+                    if (previewSection) previewSection.classList.remove('hidden');
+
+                } else {
+                    alert("Gagal memeriksa video: " + data.pesan);
+                }
+            } catch (error) {
+                console.error("Terjadi error sistem:", error);
+            } finally {
+                // MENGEMBALIKAN STATUS TOMBOL NORMAL KEMBALI
+                btnPeriksa.disabled = false;
+                spinnerPeriksa.classList.add('hidden');
+                textBtnPeriksa.classList.remove('hidden');
+            }
+        }
+
+        // FUNGSI UTAMA UNTUK DOWNLOAD VIDEO & AUDIO MP3
+
+        function eksekusiUnduhUtama() {
+            // 1. Ambil URL video secara dinamis dari input
+            const inputUrl = document.getElementById('input-url') || document.getElementById('url_video');
+            const urlVideoInput = inputUrl ? inputUrl.value : '';
+
+            // 2. Ambil kualitas video/mp3 yang dipilih user dari radio button
+            const pilihanKualitasInput = document.querySelector('input[name="pilihan_kualitas"]:checked');
+            const valueDownload = pilihanKualitasInput ? pilihanKualitasInput.value : '';
+
+            if (!urlVideoInput) {
+                alert("Tautan video tidak ditemukan!");
+                return;
+            }
+
+            if (!valueDownload) {
+                alert("Silakan pilih kualitas video terlebih dahulu!");
+                return;
+            }
+
+            // 3. Tampilkan UI Modal Loading (Sinkron dengan komponen modalmu)
+            const downloadModal = document.getElementById('download-modal');
+            const modalSpinner = document.getElementById('modal-spinner');
+            const modalCheckmark = document.getElementById('modal-checkmark');
+            const wrapperProgress = document.getElementById('wrapper-progress');
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const adWrapperSection = document.getElementById('ad-wrapper-section') || document.querySelector('.ad-wrapper');
+
+            if (downloadModal) {
+                downloadModal.classList.remove('hidden');
+                if (modalSpinner) modalSpinner.classList.remove('hidden');
+                if (modalCheckmark) modalCheckmark.classList.add('hidden');
+                if (wrapperProgress) wrapperProgress.classList.remove('hidden'); 
+                if (progressText) { progressText.classList.remove('hidden'); progressText.innerText = '0%'; }
+                if (progressBar) progressBar.style.width = '0%';
+                
+                if (typeof kamus !== 'undefined' && kamus[bahasaAktif]) {
+                    document.getElementById('modal-status-title').innerText = kamus[bahasaAktif].modal_loading_title;
+                    document.getElementById('text-loading').innerText = kamus[bahasaAktif].modal_loading_desc;
+                }
+            }
+
+            // 4. Kirim data unduhan video/mp3 ke backend Flask
+            fetch('/proses_download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ 
+                    'url_video': urlVideoInput, 
+                    'pilihan_kualitas': valueDownload
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'sukses') {
+                    if (progressBar) progressBar.style.width = '100%';
+                    if (progressText) progressText.innerText = '100%';
+
+                    setTimeout(() => {
+                        if (modalSpinner) modalSpinner.classList.add('hidden');
+                        if (wrapperProgress) wrapperProgress.classList.add('hidden');
+                        if (progressText) progressText.classList.add('hidden');
+                        if (adWrapperSection) adWrapperSection.classList.add('hidden');
+                        if (modalCheckmark) modalCheckmark.classList.remove('hidden');
+                        
+                        if (typeof kamus !== 'undefined' && kamus[bahasaAktif]) {
+                            document.getElementById('modal-status-title').innerText = kamus[bahasaAktif].modal_sukses_title;
+                            document.getElementById('text-loading').innerText = kamus[bahasaAktif].modal_sukses_desc;
+                        }
+                        
+                        // Perintahkan browser untuk mengambil file biner asli hasil download
+                        window.location.href = "/ambil_file/" + encodeURIComponent(data.nama_file);
+                    }, 400);
+                    
+                } else {
+                    alert("Gagal mengunduh berkas: " + data.pesan);
+                    if (downloadModal) downloadModal.classList.add('hidden');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Terjadi kesalahan koneksi ke server.");
+                if (downloadModal) downloadModal.classList.add('hidden');
+            });
+        }
+
+
+        // MENGIKAT FUNGSI DI ATAS KE TOMBOL HTML KAMUS
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnDownloadUtama = document.getElementById('btnDownloadUtama');
+            if (btnDownloadUtama) {
+                btnDownloadUtama.addEventListener('click', function(e) {
+                    e.preventDefault(); // Mencegah refresh halaman bawaan browser
+                    eksekusiUnduhUtama(); // Panggil judul fungsi di atas
+                });
+            }
+        });
+
+        function eksekusiUnduhSlide(valueDownload, urlGambar) {
+            // 🟢 Proteksi Javascript front-end anti undefined url
+            if (!urlGambar || urlGambar === 'undefined') {
+                alert("Tautan gambar bermasalah atau kosong dari antarmuka.");
+                return;
+            }
+
+            const urlVideoInput = document.getElementById('input-url').value;
+            const downloadModal = document.getElementById('download-modal');
+            const modalSpinner = document.getElementById('modal-spinner');
+            const modalCheckmark = document.getElementById('modal-checkmark');
+            const wrapperProgress = document.getElementById('wrapper-progress');
+            
+            // Variabel pendukung sinkronisasi UI
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const adWrapperSection = document.getElementById('ad-wrapper-section') || document.querySelector('.ad-wrapper');
+
+            if (downloadModal) {
+                downloadModal.classList.remove('hidden');
+                if (modalSpinner) modalSpinner.classList.remove('hidden');
+                if (modalCheckmark) modalCheckmark.classList.add('hidden');
+                
+                // Aktifkan animasi bar kemajuan di awal proses
+                if (wrapperProgress) wrapperProgress.classList.remove('hidden'); 
+                if (progressText) {
+                    progressText.classList.remove('hidden');
+                    progressText.innerText = '0%'; // Set awal ke 0%
+                }
+                if (progressBar) progressBar.style.width = '0%'; // Mulai bar dari kosong
+                
+                // 🟢 PERBAIKAN: Menggunakan teks loading dinamis dari kamus utama (Reguler)
+                document.getElementById('modal-status-title').innerText = kamus[bahasaAktif].modal_loading_title;
+                document.getElementById('text-loading').innerText = kamus[bahasaAktif].modal_loading_desc;
+            }
+            
+            fetch('/proses_download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ 
+                    'url_video': urlVideoInput, 
+                    'pilihan_kualitas': valueDownload,
+                    'url_gambar_langsung': urlGambar
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'sukses') {
+                    if (progressBar) progressBar.style.width = '100%';
+                    if (progressText) progressText.innerText = '100%';
+
+                    // Jeda 400ms (0,4 detik) untuk kelancaran animasi meluncur ke 100%
+                    setTimeout(() => {
+                        if (modalSpinner) modalSpinner.classList.add('hidden');
+                        if (wrapperProgress) wrapperProgress.classList.add('hidden');
+                        if (progressText) progressText.classList.add('hidden');
+                        if (adWrapperSection) adWrapperSection.classList.add('hidden'); // Sembunyikan seksi iklan/kotak kuning
+                        
+                        if (modalCheckmark) modalCheckmark.classList.remove('hidden');
+                        
+                        // Menggunakan teks sukses dari kamus utama
+                        document.getElementById('modal-status-title').innerText = kamus[bahasaAktif].modal_sukses_title;
+                        document.getElementById('text-loading').innerText = kamus[bahasaAktif].modal_sukses_desc;
+                        
+                        // Jalankan proses download file asli ke browser
+                        window.location.href = "/ambil_file/" + encodeURIComponent(data.nama_file);
+                    }, 400); 
+                    
+                } else {
+                    alert("Gagal mengunduh gambar post: " + data.pesan);
+                    if (downloadModal) downloadModal.classList.add('hidden');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Terjadi kesalahan koneksi ke server.");
+                if (downloadModal) downloadModal.classList.add('hidden');
+            });
+        }
+        function tutupPopup() {
+            document.getElementById('download-modal').classList.add('hidden');
+        }
+
+        // FUNGSI FAQ
+
+        function toggleFaq(button) {
+            const parent = button.parentElement;
+            const content = parent.querySelector('.faq-content');
+            const icon = parent.querySelector('.faq-icon');
+            const text = content.querySelector('p');
+
+            const isOpen = content.classList.contains('grid-rows-[1fr]');
+
+            if (isOpen) {
+                // Jika sedang terbuka, maka tutup item ini saja
+                text.classList.remove('opacity-100');
+                text.classList.add('opacity-0');
+                content.classList.remove('grid-rows-[1fr]');
+                content.classList.add('grid-rows-[0fr]');
+                icon.classList.remove('-rotate-180');
+            } else {
+                // Jika sedang tertutup, maka buka item ini saja
+                content.classList.remove('grid-rows-[0fr]');
+                content.classList.add('grid-rows-[1fr]');
+                icon.classList.add('-rotate-180');
+                setTimeout(() => {
+                    text.classList.remove('opacity-0');
+                    text.classList.add('opacity-100');
+                }, 100);
+            }
+        }
+
+    </script>
+</body>
+</html>

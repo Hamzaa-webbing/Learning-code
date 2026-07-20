@@ -1,0 +1,20 @@
+# Mengabaikan folder sistem Python (agar tidak tabrakan dengan server)
+env/
+venv/
+__pycache__/
+
+# Mengabaikan mesin aplikasi Windows
+ffmpeg.exe
+ffprobe.exe
+ffplay.exe
+
+# Mengabaikan folder tempat menampung video hasil download
+downloads/
+
+# Mengabaikan file coret-coretan (Jika Pilihan 2)
+test_mesin.py
+
+# Mengabaikan semua file cookies di mana pun berada
+cookies.txt
+cookies.json
+web-downloader/cookies.txt

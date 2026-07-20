@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Voice Over Web</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        textarea { width: 500px; height: 300px; margin-bottom: 30px; margin-top: 30px;}
+        button { padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; }
+    </style>
+</head>
+<body>
+    <h2>Voice Over Demo</h2>
+    <textarea id="textInput" placeholder="Ketik sesuatu di sini..."></textarea>
+    <br>
+    <select id="langSelect">
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English</option>
+        <option value="ja">Japanese</option>
+    </select>
+    <br><br>
+    <button onclick="generateAudio()">Convert to Speech</button>
+    <br><br>
+    <audio id="audioPlayer" controls></audio>
+
+    <script>
+        async function generateAudio() {
+            const text = document.getElementById('textInput').value;
+            const lang = document.getElementById('langSelect').value;
+            const audioPlayer = document.getElementById('audioPlayer');
+
+            const response = await fetch('http://127.0.0.1:8000/convert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, lang })
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                audioPlayer.src = url;
+                audioPlayer.play();
+            } else {
+                alert("Gagal memproses suara");
+            }
+        }
+    </script>
+</body>
+</html>

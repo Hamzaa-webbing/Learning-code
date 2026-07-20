@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Hukum & Tentang Kami - Myytdownloader</title>
+    
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/logo.png') }}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+
+    <style>
+        @keyframes scaleIn {
+            from { transform: scale(0.96); opacity: 0; filter: blur(4px); }
+            to { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes shine {
+            100% { transform: translateX(250%); }
+        }
+        .animate-scale-in {
+            animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .animate-draw-check {
+            stroke-dasharray: 20;
+            stroke-dashoffset: 20;
+            animation: drawCheck 0.4s ease-out 0.2s forwards;
+        }
+        select option {
+            background-color: #ffffff;
+            color: #18181b;
+        }
+        
+        @keyframes ambient-fade {
+            0%, 100% {
+                opacity: 1;
+                transform: translate(-50%, 40%) scale(1);
+            }
+            50% {
+                opacity: 0;
+                transform: translate(-50%, 45%) scale(0.96); /* Efek mengecil halus saat lampu mati total */
+            }
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col justify-between">
+
+    <header id="main-header" class="fixed top-0 left-0 right-0 bg-transparent z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-1 md:py-1.5 flex items-center justify-between gap-2">
+            <a href="/" class="flex items-center gap-2.5 flex-shrink-0">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="myytdownloader logo" class="h-12 rounded-xl">
+                <span class="text-2xl font-black tracking-wide text-white">Myytdownloader</span>
+            </a>
+
+            <a href="/" class="text-sm font-medium text-white hover:text-red-600 transition">
+                Kembali
+            </a>
+        </div>
+    </header>
+
+    <section class="w-full relative overflow-hidden bg-black pt-24 pb-20"> 
+        
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 translate-y-[40%] w-[160vw] md:w-[130vw] pointer-events-none z-0 mix-blend-screen animate-[ambient-fade_15s_ease-in-out_infinite]">
+    
+            <!-- Lapisan 1: Inti Cahaya Terang (Menjaga pusat tetap putih padat) -->
+            <!-- Lebar desktop dinaikkan ke 60vw dan blur disesuaikan ke 140px -->
+            <div class="absolute inset-x-0 bottom-0 mx-auto w-[100vw] h-[35vh] md:w-[60vw] md:h-[25vw] bg-white/40 rounded-full blur-[80px] md:blur-[140px]"></div>
+            
+            <!-- Lapisan 2: Pendaran Luas Super Masif (Semburat pudar yang sangat luas) -->
+            <!-- Di HP tetap 260vw (sudah masif), di Desktop dinaikkan ke 130vw dengan blur ekstrem 260px agar memudar sangat halus ke ujung layar -->
+            <div class="absolute inset-x-0 bottom-0 mx-auto w-[260vw] h-[65vh] md:w-[130vw] md:h-[50vw] bg-white/20 rounded-full blur-[150px] md:blur-[260px]"></div>
+
+        </div>
+
+        <main  id="content-trigger" class="w-full mx-auto px-4 relative z-10 text-center">
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-6">
+                Informasi & Legalitas
+            </h1>
+
+           <div class="flex justify-center gap-1 max-w-md mx-auto border border-zinc-200 bg-white backdrop-blur p-1 rounded-2xl shadow-sm">
+                
+                <button onclick="switchTab('privasi')" id="tab-privasi" class="w-full py-2 px-2 text-xs md:text-sm font-semibold rounded-xl transition duration-200 text-zinc-600 hover:text-zinc-900">
+                    Privasi
+                </button>
+                
+                <button onclick="switchTab('penyangkalan')" id="tab-penyangkalan" class="w-full py-2 px-2 text-xs md:text-sm font-semibold rounded-xl transition duration-200 text-zinc-600 hover:text-zinc-900">
+                    Penyangkalan
+                </button>
+                
+                <button onclick="switchTab('tentang')" id="tab-tentang" class="w-full py-2 px-2 text-xs md:text-sm font-semibold rounded-xl transition duration-200 text-zinc-600 hover:text-zinc-900">
+                    Tentang Kami
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <div class="w-full bg-white flex-grow py-12">
+        <div class="max-w-2xl mx-auto px-6 text-zinc-600 leading-relaxed space-y-8">
+            
+            <article id="content-privasi" class="block space-y-4 text-sm text-zinc-600 leading-relaxed">
+                <h2 class="text-2xl font-bold text-zinc-900">Kebijakan Privasi</h2>
+                <p class="text-xs text-zinc-400">Terakhir diperbarui: Juli 2026</p>
+                
+                <p>Selamat datang di <strong>MyYTDownloader</strong>. Kami sangat menghargai privasi Anda. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda saat menggunakan layanan pengunduh media kami (YouTube, TikTok, Instagram, Threads, dan platform lainnya yang tersedia di situs kami).</p>
+                
+                <p>Dengan mengakses atau menggunakan MyYTDownloader, Anda menyetujui praktik yang dijelaskan dalam Kebijakan Privasi ini.</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">1. Informasi yang Kami Kumpulkan</h3>
+                <p>Kami berkomitmen untuk meminimalkan pengumpulan data. Kami tidak mewajibkan pembuatan akun atau pendaftaran untuk menggunakan layanan kami. Namun, beberapa data berikut dapat dikumpulkan secara otomatis:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Informasi Teknis:</strong> Alamat IP, jenis peramban (<em>browser</em>), sistem operasi, bahasa, dan waktu akses Anda.</li>
+                    <li><strong>Data Penggunaan:</strong> Kami mengumpulkan data anonim mengenai fitur atau platform mana saja yang paling sering Anda gunakan untuk mengunduh (misal: pengunduh YouTube, TikTok, dll.) guna meningkatkan kinerja server kami.</li>
+                    <li><strong>Cookies:</strong> Kami menggunakan <em>cookies</em> untuk menyimpan preferensi sesi Anda dan mengoptimalkan kecepatan respons situs kami.</li>
+                </ul>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">2. Bagaimana Kami Menggunakan Informasi Anda</h3>
+                <p>Setiap informasi yang kami kumpulkan digunakan secara eksklusif untuk:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Mengoperasikan, memelihara, dan mengoptimalkan fungsi alat pengunduh (<em>downloader</em>).</li>
+                    <li>Menganalisis statistik kunjungan guna mencegah penyalahgunaan server (<em>Spam</em> atau serangan <em>DDoS</em>).</li>
+                    <li>Menampilkan iklan yang relevan melalui mitra periklanan pihak ketiga.</li>
+                </ul>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">3. Pihak Ketiga & Jaringan Iklan</h3>
+                <p>Kami dapat bekerja sama dengan penyedia layanan pihak ketiga seperti jaringan periklanan (misalnya Google AdSense) dan alat analisis web (Google Analytics). Pihak ketiga ini dapat menggunakan <em>cookies</em> dan teknologi pelacakan serupa untuk menyajikan iklan berdasarkan kunjungan Anda ke situs kami atau situs lain di internet. Kami tidak memiliki kendali atas <em>cookies</em> yang digunakan oleh pengiklan pihak ketiga ini.</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">4. Perlindungan Data & Keamanan</h3>
+                <p>Kami tidak mengumpulkan, menyimpan, atau menyalin file video/audio yang Anda unduh melalui server kami. Server kami hanya bertindak sebagai jembatan <em>real-time</em> untuk memproses tautan dari platform penyedia (YouTube, TikTok, Instagram, Threads) langsung ke perangkat Anda. Semua data transfer diproses secara aman menggunakan enkripsi SSL (HTTPS).</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">5. Perubahan Kebijakan Privasi</h3>
+                <p>Kami berhak memperbarui Kebijakan Privasi ini kapan saja. Perubahan akan segera berlaku setelah dipublikasikan di halaman ini. Kami menyarankan Anda untuk memeriksa halaman ini secara berkala.</p>
+            </article>
+
+            <article id="content-penyangkalan" class="hidden space-y-4 text-sm text-zinc-600 leading-relaxed">
+                <h2 class="text-2xl font-bold text-zinc-900">Penyangkalan</h2>
+                <p class="text-xs text-zinc-400">Terakhir diperbarui: Juli 2026</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">1. Batasan Tanggung Jawab</h3>
+                <p>Layanan yang disediakan oleh <strong>MyYTDownloader</strong> ditawarkan "apa adanya" dan "sebagaimana tersedia" tanpa jaminan apa pun, baik tersurat maupun tersirat. Kami tidak menjamin bahwa situs web akan selalu bebas dari gangguan, bebas kesalahan, atau bebas virus.</p>
+                <p>MyYTDownloader tidak bertanggung jawab atas segala kerugian finansial, kerusakan perangkat keras, atau tuntutan hukum yang timbul akibat penggunaan atau ketidakmampuan Anda untuk menggunakan layanan kami.</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">2. Hak Cipta dan Penggunaan Konten</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Hanya untuk Penggunaan Pribadi:</strong> Alat pengunduh kami disediakan hanya untuk membantu pengguna mengunduh konten demi penggunaan pribadi, non-komersial, dan edukasi, sejauh yang diizinkan oleh hukum yang berlaku.</li>
+                    <li><strong>Tanggung Jawab Pengguna:</strong> MyYTDownloader tidak memiliki hak atas video, audio, gambar, atau teks yang Anda unduh. Pengguna bertanggung jawab penuh untuk memastikan bahwa mereka memiliki izin tertulis atau hak legal dari pemilik hak cipta asli sebelum mengunduh dan menggunakan konten dari platform seperti YouTube, TikTok, Instagram, atau Threads.</li>
+                    <li><strong>Pelanggaran Hak Cipta:</strong> Kami sangat menghormati hak kekayaan intelektual orang lain. Kami tidak mendukung atau memfasilitasi pembajakan atau distribusi materi berhak cipta secara ilegal. Jika Anda adalah pemilik hak cipta yang menduga adanya pelanggaran pada platform kami, Anda dapat menghubungi kami.</li>
+                </ul>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">3. Hubungan dengan Pihak Ketiga</h3>
+                <p><strong>MyYTDownloader</strong> adalah layanan independen yang berdiri sendiri. Kami <strong>tidak berafiliasi, disponsori, didukung, atau secara resmi terhubung</strong> dengan Google LLC (YouTube), ByteDance (TikTok), Meta Platforms Inc. (Instagram, Threads), atau platform media sosial lainnya yang disebutkan di situs kami. Semua nama merek, logo, dan hak cipta adalah milik dari pemiliknya masing-masing.</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">4. Tautan Luar (External Links)</h3>
+                <p>Situs web kami mungkin berisi tautan ke situs web pihak ketiga yang tidak dioperasikan atau dikendalikan oleh kami. Kami tidak memiliki kendali atas konten, kebijakan privasi, atau praktik dari situs pihak ketiga tersebut dan tidak bertanggung jawab atas hal tersebut.</p>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">Hubungi Kami</h3>
+                <p>Jika Anda memiliki pertanyaan tentang Kebijakan Privasi atau Penyangkalan ini, Anda dapat menghubungi tim kami di email resmi kami: 
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=myytdownloadercenter@gmail.com" target="_blank" rel="noopener noreferrer" class="text-zinc-900 hover:text-rose-700 font-bold transition-colors duration-150 underline">
+                        myytdownloadercenter@gmail.com
+                    </a> 
+                </p>
+            </article>
+
+            <article id="content-tentang" class="block space-y-6 text-sm text-zinc-600 leading-relaxed">
+                <h2 class="text-2xl font-bold text-zinc-900">Tentang Kami</h2>
+
+                <p>
+                    <strong>MyYTDownloader</strong> adalah platform penyedia <em>web tools</em> gratis yang berfokus pada kecepatan, keamanan, dan kemudahan konversi serta pengunduhan video online. Kami hadir sebagai solusi praktis bagi siapa saja yang ingin menyimpan konten media favorit mereka langsung ke penyimpanan perangkat untuk dinikmati secara luring (<em>offline</em>), kapan saja dan di mana saja.
+                </p>
+
+                <div class="border-l-4 border-rose-500 pl-4 my-4 italic text-zinc-700">
+                    "Misi kami adalah menyederhanakan cara Anda menikmati konten digital dengan menghadirkan alat pengunduh yang cepat, tanpa registrasi, dan tanpa biaya tersembunyi."
+                </div>
+
+                <h3 class="text-lg font-semibold text-zinc-900 pt-2">Mengapa Memilih MyYTDownloader?</h3>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li>
+                        <strong>Kemudahan Tanpa Batas:</strong> Tidak perlu menginstal aplikasi tambahan atau mendaftarkan akun. Cukup salin tautan media, tempel di kolom yang tersedia, dan file Anda siap diunduh dalam hitungan detik.
+                    </li>
+                    <li>
+                        <strong>Kecepatan Maksimal:</strong> Didukung oleh infrastruktur server yang dioptimalkan untuk memproses konversi video secara instan tanpa mengurangi kualitas file asli.
+                    </li>
+                    <li>
+                        <strong>Privasi yang Terjaga:</strong> Kami berkomitmen penuh untuk melindungi privasi Anda. Kami tidak pernah menyimpan file hasil unduhan atau melacak data pribadi sensitif Anda di server kami.
+                    </li>
+                    <li>
+                        <strong>Dukungan Multi-Platform (Segera Hadir):</strong> Saat ini kami melayani pengunduhan video YouTube dengan lancar. Sebagai komitmen kami untuk terus berkembang, alat pengunduh untuk platform populer lainnya seperti <strong>TikTok, Instagram, dan Threads</strong> akan segera hadir untuk melengkapi kebutuhan digital Anda.
+                    </li>
+                </ul>
+            </article>
+
+        </div>
+    </div>
+
+    <footer class="w-full bg-zinc-50 border-t border-zinc-100 py-6 text-center text-xs text-zinc-400">
+        <p>&copy; 2026 Myytdownloader. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // fungsi header
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('main-header');
+            const triggerElement = document.getElementById('content-trigger');
+            
+            if (triggerElement && header) {
+                const triggerTop = triggerElement.getBoundingClientRect().top;
+                
+                // Ambil elemen teks dan tombol kembali di dalam header
+                const headerText = header.querySelector('span');
+                const headerLink = header.querySelector('a:last-child');
+                
+                // Jika sudah menyentuh batas atas (65px)
+                if (triggerTop <= 65) {
+                    // Ubah ke PUTIH SOLID BERSIH (100% tanpa transparan)
+                    header.style.backgroundColor = 'rgb(255, 255, 255)'; 
+                    
+                    // Hapus backdrop-blur-md agar tidak ada efek kaca tembus pandang
+                    header.classList.add('shadow-[0_4px_30px_rgba(0,0,0,0.05)]');
+                    header.classList.remove('backdrop-blur-md'); 
+                    
+                    // Ubah teks menjadi gelap agar terbaca di background putih
+                    if(headerText) headerText.className = "text-2xl font-black tracking-wide text-zinc-900 transition-colors duration-300";
+                    if(headerLink) headerLink.className = "text-sm font-medium text-zinc-600 hover:text-red-600 transition-colors duration-300";
+                } else {
+                    // Kembalikan ke transparan penuh saat di atas
+                    header.style.backgroundColor = 'transparent';
+                    header.classList.remove('shadow-[0_4px_30px_rgba(0,0,0,0.05)]');
+                    
+                    // Kembalikan teks menjadi putih
+                    if(headerText) headerText.className = "text-2xl font-black tracking-wide text-white transition-colors duration-300";
+                    if(headerLink) headerLink.className = "text-sm font-medium text-white hover:text-red-600 transition-colors duration-300";
+                }
+            }
+        });
+
+        function switchTab(tabName) {
+            // 1. Sembunyikan semua teks konten
+            document.getElementById('content-privasi').className = 'hidden space-y-4';
+            document.getElementById('content-penyangkalan').className = 'hidden space-y-4';
+            document.getElementById('content-tentang').className = 'hidden space-y-4';
+
+            // 2. Kembalikan semua tombol ke warna abu-abu (tidak aktif)
+            const btnNormal = "w-full py-2 px-2 text-xs md:text-sm font-semibold rounded-xl transition duration-200 text-zinc-600 hover:text-zinc-900";
+            document.getElementById('tab-privasi').className = btnNormal;
+            document.getElementById('tab-penyangkalan').className = btnNormal;
+            document.getElementById('tab-tentang').className = btnNormal;
+
+            // 3. Aktifkan tab & konten yang diklik (jadi merah)
+            document.getElementById('content-' + tabName).className = 'block space-y-4';
+            document.getElementById('tab-' + tabName).className = "w-full py-2 px-2 text-xs md:text-sm font-semibold rounded-xl transition duration-200 bg-red-600 text-white shadow-sm";
+
+            // [BARU] 4. Update parameter URL di browser secara real-time agar saat di-refresh posisinya pas!
+            const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?tab=' + tabName;
+            window.history.replaceState({ path: newUrl }, '', newUrl);
+        }
+
+        // OTOMATIS MENDETEKSI LINK SAAT HALAMAN DI-LOAD / DI-REFRESH
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let tab = urlParams.get('tab');
+            
+            // Jika parameter kosong atau ngawur, paksa default ke 'privasi'
+            if (!tab || !['privasi', 'penyangkalan', 'tentang'].includes(tab)) {
+                tab = 'privasi';
+            }
+            
+            switchTab(tab);
+        }
+    </script>
+</body>
+</html>
